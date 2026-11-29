@@ -224,12 +224,16 @@ new #[Title('Board')] #[On('card-deleted')] class extends Component {
     {{--
         wire:show toggles CSS display, so the form is always in the HTML: fine here, nothing in it is restricted.
         wire:cloak hides it until Livewire has booted; without it the open modal flashes on page load.
+        x-trap needs a visible modal to move the focus into it, and wire:show (like x-show) waits for the
+        next animation frame to display it. So "trapped" follows the property one frame later.
     --}}
     <div
+        x-data="{ trapped: false }"
+        x-init="$watch('$wire.showCreateModal', (shown) => requestAnimationFrame(() => (trapped = shown)))"
         wire:show="showCreateModal"
         wire:cloak
         x-transition.opacity
-        x-trap="$wire.showCreateModal"
+        x-trap="trapped"
         x-on:keydown.escape.window="$wire.showCreateModal = false"
         role="dialog"
         aria-modal="true"
