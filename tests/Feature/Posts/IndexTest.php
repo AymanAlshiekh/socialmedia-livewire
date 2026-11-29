@@ -19,6 +19,27 @@ test('unverified users are redirected to the verification notice', function () {
     $this->get(route('posts.index'))->assertRedirect(route('verification.notice'));
 });
 
+test('users who lost their verification cannot act from a page that is still open', function () {
+    $post = Post::factory()->for($this->user)->create();
+
+    // Livewire::test() does not run route middleware, so this sends the real update request.
+    $html = $this->actingAs($this->user)->get(route('posts.index'))->getContent();
+
+    preg_match('/wire:snapshot="([^"]+)"[^>]*wire:name="pages::posts.index"/', $html, $matches);
+
+    $this->user->forceFill(['email_verified_at' => null])->save();
+
+    $this->withHeaders(['X-Livewire' => 'true'])
+        ->postJson(Livewire::getUpdateUri(), ['components' => [[
+            'snapshot' => html_entity_decode($matches[1]),
+            'updates' => [],
+            'calls' => [['method' => 'delete', 'params' => [$post->id], 'path' => '']],
+        ]]])
+        ->assertForbidden();
+
+    $this->assertModelExists($post);
+});
+
 test('the index page is displayed', function () {
     Post::factory()->for($this->user)->create();
 
