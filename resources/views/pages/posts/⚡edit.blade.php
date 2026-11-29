@@ -41,7 +41,10 @@ new #[Title('Edit post')] class extends Component {
     <flux:heading size="xl" level="1">{{ __('Edit post') }}</flux:heading>
 
     <form wire:submit="save" class="space-y-6">
-        {{-- Livewire 4: `.blur` alone only delays the sync in the browser, `.live.blur` sends the request. --}}
+        {{--
+            Livewire 4: `.blur` alone only delays the sync in the browser, `.live.blur` sends the request.
+            It is skipped when nothing changed, so an untouched empty field is only validated on save.
+        --}}
         <flux:input wire:model.live.blur="form.title" :label="__('Title')" type="text" required autofocus />
 
         <flux:textarea wire:model.live.blur="form.body" :label="__('Body')" rows="8" required />

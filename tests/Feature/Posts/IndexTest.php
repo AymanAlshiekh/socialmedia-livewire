@@ -75,6 +75,17 @@ test('searching for zero is not treated as an empty search', function () {
         ->assertSee('No posts match your search.');
 });
 
+test('wildcard characters are searched literally', function (string $character) {
+    $matching = Post::factory()->for($this->user)->create(['title' => "Discount 50{$character} off", 'body' => 'Plain']);
+    Post::factory()->for($this->user)->create(['title' => 'Discount 50x off', 'body' => 'Plain']);
+
+    $component = Livewire::actingAs($this->user)
+        ->test('pages::posts.index')
+        ->set('search', "50{$character} off");
+
+    expect($component->get('posts')->modelKeys())->toBe([$matching->id]);
+})->with(['%', '_', '!', '\\']);
+
 test('search never returns the posts of another user', function (string $column) {
     Post::factory()->create([$column => 'needle']);
 

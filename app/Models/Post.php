@@ -53,10 +53,14 @@ class Post extends Model
             return;
         }
 
+        // `%` and `_` are LIKE wildcards. They are escaped with `!` so they are searched literally,
+        // and declared with ESCAPE because SQLite has no default escape character.
+        $pattern = '%'.strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+
         $query->where(
             fn (Builder $query) => $query
-                ->whereLike('title', "%{$term}%")
-                ->orWhereLike('body', "%{$term}%")
+                ->whereRaw("lower(title) like lower(?) escape '!'", [$pattern])
+                ->orWhereRaw("lower(body) like lower(?) escape '!'", [$pattern])
         );
     }
 }
