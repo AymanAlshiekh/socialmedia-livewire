@@ -37,7 +37,10 @@ new class extends Component {
 
         $card->update($this->validate());
 
-        Flux::toast(variant: 'success', text: __('Card renamed.'));
+        // Saving an unchanged title is harmless, but must not claim that something was renamed.
+        if ($card->wasChanged('title')) {
+            Flux::toast(variant: 'success', text: __('Card renamed.'));
+        }
     }
 
     /**

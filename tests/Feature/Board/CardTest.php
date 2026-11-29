@@ -17,9 +17,17 @@ test('a card can be renamed', function () {
         ->assertSet('title', 'Original')
         ->set('title', 'Renamed')
         ->call('rename')
-        ->assertHasNoErrors();
+        ->assertHasNoErrors()
+        ->assertDispatched('toast-show');
 
     expect($this->card->refresh()->title)->toBe('Renamed');
+});
+
+test('saving an unchanged title does not announce a rename', function () {
+    Livewire::test('pages::board.card', ['card' => $this->card])
+        ->call('rename')
+        ->assertHasNoErrors()
+        ->assertNotDispatched('toast-show');
 });
 
 test('renaming a card is validated', function (string $title, string $rule) {
