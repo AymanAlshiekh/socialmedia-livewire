@@ -96,6 +96,8 @@
             </flux:toast.group>
         @endpersist
 
+        <x-toast-bridge />
+
         @fluxScripts
     </body>
 </html>
